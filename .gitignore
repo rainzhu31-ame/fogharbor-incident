@@ -1,0 +1,5 @@
+# 生成過程的淘汰版本
+assets/v2/
+assets/v3/
+assets/v4/
+.DS_Store

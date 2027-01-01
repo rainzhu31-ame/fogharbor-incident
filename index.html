@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霧見港事件 第一幕〈第一の鐘〉</title>
+<style>
+:root{
+  --ink:#071014; --teal:#1b4a50; --teal-2:#2c6b73; --gold:#d8a94b; --cream:#f4ecd8; --muted:#9fb5b9;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--cream);font-family:"PingFang TC","Noto Sans TC","Noto Sans JP",sans-serif;overflow:hidden;user-select:none}
+.screen{position:fixed;inset:0;display:none}
+.screen.active{display:block}
+button{font-family:inherit;cursor:pointer}
+
+/* ===== 標題 ===== */
+#title{background:var(--ink) url(assets/title_keyart.png) center/cover no-repeat}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,10,12,.35),rgba(5,10,12,.85))}
+.fog{position:absolute;left:-30%;width:160%;height:38%;background:radial-gradient(ellipse at center,rgba(255,255,255,.22),transparent 70%);animation:drift 28s ease-in-out infinite alternate;pointer-events:none}
+.fog.f1{top:48%}
+.fog.f2{top:70%;animation-duration:36s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-5%)}to{transform:translateX(6%)}}
+#titleBox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#clock{width:140px;height:140px;filter:drop-shadow(0 0 18px rgba(216,169,75,.5))}
+#clock.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{filter:drop-shadow(0 0 0 #fff)}30%{filter:drop-shadow(0 0 40px #ffd98a)}100%{filter:drop-shadow(0 0 18px rgba(216,169,75,.5))}}
+#titleText{opacity:0;transform:translateY(18px);transition:all 1.4s ease;text-align:center}
+#titleText h1{margin:0;font-size:74px;letter-spacing:12px;color:var(--cream);text-shadow:0 4px 0 #000,0 0 26px rgba(216,169,75,.5)}
+#titleText p{margin:10px 0 0;font-size:18px;letter-spacing:8px;color:var(--gold)}
+#titleText.show{opacity:1;transform:none}
+#startBtn{opacity:0;transition:opacity 1s ease;margin-top:14px;background:rgba(7,16,20,.75);color:var(--cream);border:1px solid var(--gold);border-radius:2px;padding:12px 48px;font-size:17px;letter-spacing:6px}
+#startBtn.show{opacity:1}
+#startBtn:hover{background:var(--gold);color:var(--ink)}
+
+/* ===== 開場 ===== */
+#intro{background:#000}
+.slide{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease}
+.slide.on{opacity:1}
+.slide.kb{animation:kb 14s ease-out forwards}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+#introBox{position:absolute;left:0;right:0;bottom:0;padding:40px 12% 34px;min-height:200px;background:linear-gradient(transparent,rgba(5,10,12,.94) 45%);font-size:22px;line-height:1.9;letter-spacing:1px}
+#introHint{position:absolute;right:28px;bottom:14px;font-size:12px;color:var(--muted)}
+#skipBtn{position:absolute;right:20px;top:18px;background:rgba(7,16,20,.7);color:var(--cream);border:1px solid var(--teal-2);padding:6px 14px;font-size:13px}
+
+/* ===== 遊戲 ===== */
+#game{background:var(--ink)}
+#bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .35s ease}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.55) 100%)}
+#topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px 22px;z-index:5;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#chapter{font-size:13px;letter-spacing:3px;color:var(--gold)}
+#loc{font-size:22px;letter-spacing:6px;margin-left:16px;text-shadow:0 2px 8px #000}
+#topRight{display:flex;gap:8px}
+.ghost{background:rgba(7,16,20,.7);color:var(--cream);border:1px solid var(--teal-2);padding:7px 14px;font-size:13px;letter-spacing:2px}
+.ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+#charL{position:absolute;left:2%;bottom:190px;height:62%;z-index:2;pointer-events:none}
+#charL img,#charR img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.6));-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%)}
+#charR{position:absolute;left:40%;bottom:190px;height:62%;z-index:2;pointer-events:none;transition:opacity .3s}
+#charR.hidden{display:none}
+.charName{position:absolute;left:0;bottom:-2px;transform:translateY(100%);font-size:13px;color:var(--gold);letter-spacing:2px;white-space:nowrap}
+
+/* 點圖片選擇：透明熱區，滑過時亮起並顯示名稱 */
+#hotspots{position:absolute;inset:0;z-index:4;pointer-events:none}
+.hs{position:absolute;pointer-events:auto;background:transparent;border:2px dashed transparent;border-radius:6px;padding:0;cursor:pointer;transition:all .15s}
+.hs:hover,.hs:focus-visible{border-color:var(--gold);background:rgba(216,169,75,.12);box-shadow:0 0 22px rgba(216,169,75,.35)}
+.hs::after{content:attr(data-label);position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:var(--ink);padding:4px 10px;font-size:13px;letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .15s;font-weight:700}
+.hs:hover::after,.hs:focus-visible::after{opacity:1}
+.hs.exit{border-style:solid;border-color:rgba(216,169,75,.55)}
+.person{position:absolute;pointer-events:auto;cursor:pointer;bottom:196px;height:60%;transition:filter .15s,transform .15s}
+.person img{height:100%;width:auto;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.person:hover{transform:translateY(-6px);filter:brightness(1.12)}
+.person::after{content:attr(data-label);position:absolute;left:50%;top:-10px;transform:translate(-50%,-100%);white-space:nowrap;background:var(--gold);color:var(--ink);padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .15s;pointer-events:none}
+.person:hover::after{opacity:1}
+
+#dlg{position:absolute;left:0;right:0;bottom:0;height:196px;z-index:6;background:linear-gradient(rgba(7,16,20,.9),rgba(4,9,11,.97));border-top:2px solid var(--gold);padding:18px 7% 16px;display:flex;flex-direction:column}
+#nameTag{position:absolute;left:7%;top:-20px;background:var(--gold);color:var(--ink);padding:4px 16px;font-weight:700;letter-spacing:2px;font-size:15px;display:none}
+#nameTag.show{display:block}
+#text{flex:1;font-size:19px;line-height:1.85;white-space:pre-line;overflow:hidden;cursor:pointer}
+#acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}
+#acts button{background:var(--teal);color:var(--cream);border:1px solid var(--teal-2);padding:8px 14px;font-size:14px;letter-spacing:1px}
+#acts button:hover{background:var(--teal-2);border-color:var(--gold)}
+#next{position:absolute;right:24px;bottom:12px;color:var(--gold);font-size:12px;letter-spacing:2px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ===== 證物・證詞抽屜 ===== */
+#evModal,#modal{position:fixed;inset:0;background:rgba(3,7,9,.78);display:flex;align-items:center;justify-content:center;z-index:20}
+.hidden{display:none !important}
+.card{background:linear-gradient(#10252a,#0a171b);border:2px solid var(--gold);width:min(760px,92vw);padding:24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card h2{margin:0 0 12px;font-size:20px;letter-spacing:4px;color:var(--gold)}
+.card .body{line-height:1.8;white-space:pre-line;font-size:16px;margin-bottom:14px}
+.card .opts{display:flex;flex-direction:column;gap:8px}
+.card .opts button{background:var(--teal);color:var(--cream);border:1px solid var(--teal-2);padding:10px 14px;text-align:left;font-size:15px}
+.card .opts button:hover{border-color:var(--gold)}
+.sectionTitle{font-size:13px;letter-spacing:3px;color:var(--muted);margin:14px 0 8px}
+.evGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.evItem{background:rgba(27,74,80,.35);border-left:3px solid var(--gold);padding:10px 12px;font-size:14px;line-height:1.6}
+.evItem.empty{color:var(--muted);border-left-color:#233840}
+.closeRow{display:flex;justify-content:flex-end;margin-top:16px}
+.closeRow button{background:transparent;color:var(--gold);border:1px solid var(--gold);padding:8px 18px;letter-spacing:2px}
+</style>
+</head>
+<body>
+
+<!-- 標題 -->
+<section id="title" class="screen active">
+  <div class="fog f1"></div>
+  <div class="fog f2"></div>
+  <div id="titleBox">
+    <svg id="clock" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="92" fill="#0f1a1e" stroke="#d8a94b" stroke-width="8"/>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#2c6b73" stroke-width="2"/>
+      <g stroke="#d8a94b" stroke-width="4" stroke-linecap="round">
+        <line x1="100" y1="24" x2="100" y2="36"/><line x1="176" y1="100" x2="164" y2="100"/>
+        <line x1="100" y1="176" x2="100" y2="164"/><line x1="24" y1="100" x2="36" y2="100"/>
+      </g>
+      <line id="hHand" x1="100" y1="100" x2="100" y2="58" stroke="#f4ecd8" stroke-width="7" stroke-linecap="round" transform="rotate(0 100 100)"/>
+      <line id="mHand" x1="100" y1="100" x2="100" y2="36" stroke="#f4ecd8" stroke-width="4" stroke-linecap="round" transform="rotate(0 100 100)"/>
+      <circle cx="100" cy="100" r="6" fill="#d8a94b"/>
+    </svg>
+    <div id="titleText">
+      <h1>霧見港事件</h1>
+      <p>第一幕　〈第一の鐘〉</p>
+    </div>
+    <button id="startBtn">開始</button>
+  </div>
+</section>
+
+<!-- 開場 -->
+<section id="intro" class="screen">
+  <div class="slide kb" id="s0" style="background-image:url(assets/bg_clocktower.png)"></div>
+  <div class="slide kb" id="s1" style="background-image:url(assets/bg_lobby.png)"></div>
+  <div class="slide kb" id="s2" style="background-image:url(assets/bg_harbor.png)"></div>
+  <div class="slide kb" id="s3" style="background-image:url(assets/title_keyart.png)"></div>
+  <div id="introBox"><span id="introText"></span></div>
+  <div id="introHint">點擊繼續</div>
+  <button id="skipBtn">跳過</button>
+</section>
+
+<!-- 遊戲 -->
+<section id="game" class="screen">
+  <div id="bg"></div>
+
+  <div id="topbar">
+    <div><span id="chapter">第一幕〈第一の鐘〉</span><span id="loc"></span></div>
+    <div id="topRight"><button class="ghost" id="evBtn">證物・證詞</button></div>
+  </div>
+
+  <div id="charL"><img id="imgL" src="assets/shen_wu_v4_cut.png" alt="霧崎澪"></div>
+  <div id="charR" class="hidden"><img id="imgR" alt=""></div>
+
+  <div id="hotspots"></div>
+
+  <div id="dlg">
+    <div id="nameTag"></div>
+    <div id="text"></div>
+    <div id="acts"></div>
+    <div id="next">▼</div>
+  </div>
+</section>
+
+<!-- 證物抽屜 -->
+<div id="evModal" class="hidden">
+  <div class="card">
+    <h2>證物・證詞</h2>
+    <div class="sectionTitle">證物</div>
+    <div class="evGrid" id="evPhysical"></div>
+    <div class="sectionTitle">證詞</div>
+    <div class="evGrid" id="evTestimony"></div>
+    <div class="closeRow"><button id="evClose">關閉</button></div>
+  </div>
+</div>
+
+<!-- 對話框（換算、審判、判決）-->
+<div id="modal" class="hidden">
+  <div class="card">
+    <h2 id="mTitle"></h2>
+    <div class="body" id="mBody"></div>
+    <div class="opts" id="mOpts"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ===== 角色立繪（之後換成確認過的版本，只改這裡）=====
+const PORTRAIT = {
+  protagonist: { img: 'assets/shen_wu_v4_cut.png', name: '霧崎澪' },
+  kotono:      { img: 'assets/kotono_v3_cut.png', name: '藤堂琴乃（女將）' },
+  ren:         { img: 'assets/ren_cut.png',     name: '陸奥蓮（記者）' },
+  genzo:       { img: 'assets/genzo_v3_cut.png', name: '海野源三（船工）' }
+};
+
+// ===== 標題：時鐘轉動後停在 23:47 =====
+function runClock() {
+  const target = { m: 47 * 6, h: (23 % 12 + 47 / 60) * 30 };
+  const spins = 8, dur = 2600, start = performance.now();
+  function frame(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    $('mHand').setAttribute('transform', `rotate(${target.m + (1 - e) * 360 * spins} 100 100)`);
+    $('hHand').setAttribute('transform', `rotate(${target.h + (1 - e) * 360 * spins / 12} 100 100)`);
+    if (p < 1) requestAnimationFrame(frame);
+    else {
+      $('clock').classList.add('flash');
+      setTimeout(() => { $('titleText').classList.add('show'); $('startBtn').classList.add('show'); }, 500);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ===== 開場 =====
+const INTRO = [
+  { slide: 's0', text: '冬至的夜晚。霧見港的鐘樓，在二十三點四十七分停了。' },
+  { slide: 's1', text: '翌晨。潮見館的鐘室裡，夕凪綾死了。' },
+  { slide: 's2', text: '霧崎澪注意到，鐘聲少了一響。' },
+  { slide: 's3', text: '第一聲鐘，響起。' }
+];
+let introIdx = -1, typing = null, typedDone = true;
+
+function showSlide(i) {
+  document.querySelectorAll('.slide').forEach(s => {
+    s.classList.remove('on');
+    s.style.animation = 'none'; s.offsetHeight; s.style.animation = '';
+  });
+  $(INTRO[i].slide).classList.add('on');
+}
+function typeIntro(text) {
+  const el = $('introText');
+  el.textContent = ''; typedDone = false;
+  let k = 0; clearInterval(typing);
+  typing = setInterval(() => {
+    k++; el.textContent = text.slice(0, k);
+    if (k >= text.length) { clearInterval(typing); typedDone = true; }
+  }, 45);
+}
+function nextIntro() {
+  if (!typedDone) { clearInterval(typing); $('introText').textContent = INTRO[introIdx].text; typedDone = true; return; }
+  introIdx++;
+  if (introIdx >= INTRO.length) { startGame(); return; }
+  showSlide(introIdx); typeIntro(INTRO[introIdx].text);
+}
+function startIntro() {
+  $('title').classList.remove('active');
+  $('intro').classList.add('active');
+  introIdx = -1; nextIntro();
+}
+function startGame() {
+  clearInterval(typing);
+  $('intro').classList.remove('active');
+  $('game').classList.add('active');
+  setBg(SCENES.clock.bg);
+  say('冬至の朝。霧見港、潮見館。\n夕凪綾 死在上鎖的鐘室。霧崎澪 被請來調查。\n\n先到鐘室看看現場吧。');
+  render();
+}
+$('startBtn').onclick = startIntro;
+$('intro').onclick = e => { if (e.target.id !== 'skipBtn') nextIntro(); };
+$('skipBtn').onclick = e => { e.stopPropagation(); startGame(); };
+
+// ===== 證物與證詞 =====
+const EV = {
+  stopped:       { t: '鐘擺停在 23:47', kind: 'phys' },
+  broken_hand:   { t: '斷掉的鐘錶針', kind: 'phys' },
+  watch_missing: { t: '綾的懷錶不見了', kind: 'phys' },
+  note:          { t: '紙條：「十一回目の音は、私じゃない。」', kind: 'phys' },
+  clock_offset:  { t: '大廳掛鐘慢了四分鐘', kind: 'phys' },
+  kotono_alibi:  { t: '琴乃：23:40–23:52 一直在櫃台', kind: 'test' },
+  ren_raw:       { t: '蓮：23:40 看見琴乃上樓（依大廳掛鐘）', kind: 'test' },
+  ren_real:      { t: '蓮（已換算）：23:44 看見琴乃上樓', kind: 'test' },
+  genzo_crash:   { t: '源三：23:50 聽見鐘室撞擊聲', kind: 'test' }
+};
+
+// ===== 證詞問答 =====
+const TALK = {
+  kotono: { name: '藤堂琴乃（女將）', who: 'kotono', qs: [
+    { q: '23:40 你在哪裡？', a: '一直在櫃台招呼客人。' },
+    { q: '之後的時間呢？', a: '直到 23:52 我都在櫃台，沒有離開過。', ev: 'kotono_alibi' }
+  ]},
+  ren: { name: '陸奥蓮（記者）', who: 'ren', qs: [
+    { q: '你看到了什麼？', a: '23:40 左右，我看見琴乃從櫃台上樓。\n時間是看大廳的掛鐘說的。', ev: 'ren_raw' }
+  ]},
+  genzo: { name: '海野源三（船工）', who: 'genzo', qs: [
+    { q: '你聽到了什麼？', a: '23:50 左右，鐘室傳來撞擊聲。\n我看的是自己的懷錶。', ev: 'genzo_crash' }
+  ]}
+};
+
+// ===== 審判 =====
+const TRIAL = [
+  { st: '琴乃：「我從 23:40 到 23:52 都在櫃台，沒有離開過。」',
+    ok: 'ren_real',
+    opts: ['ren_raw', 'ren_real', 'clock_offset', 'genzo_crash'],
+    feedback: {
+      ren_raw: '蓮的時間還沒有換算，不能直接用。',
+      clock_offset: '掛鐘只說明時間偏差，還不能證明她不在櫃台。',
+      genzo_crash: '那是 23:50，與櫃台證詞並不矛盾。'
+    },
+    good: '蓮看見琴乃上樓的實際時間是 23:44，正好在她宣稱的櫃台時間之內，證詞被推翻。' },
+  { st: '琴乃：「我一直都在櫃台。撞擊聲根本不是我造成的。」',
+    ok: 'genzo_crash',
+    opts: ['genzo_crash', 'broken_hand', 'watch_missing', 'ren_real'],
+    feedback: {
+      broken_hand: '斷針能證明鐘室發生過爭執，但不能證明她的位置。',
+      watch_missing: '懷錶不見了，但這與她的位置無關。',
+      ren_real: '這已經是她上樓的證詞，這次要用另一個時間點。'
+    },
+    good: '源三在 23:50 聽見撞擊聲，那時琴乃應該在樓上。證詞全部被推翻。' }
+];
+
+// ===== 場景 =====
+const SCENES = {
+  clock: {
+    title: '鐘室', bg: 'assets/bg_clocktower.png',
+    spots: [
+      { label: '調查鐘擺', text: '鐘擺停在 23:47。擺錘上有新鮮的刮痕。', ev: 'stopped' },
+      { label: '檢查地板縫', text: () => S.flags.done
+          ? '縫隙裡除了斷針，還有一張紙條。字跡是綾的：「十一回目の音は、私じゃない。」'
+          : '縫隙裡卡著一根斷掉的鐘錶針。',
+        ev: () => S.flags.done ? 'note' : 'broken_hand' },
+      { label: '檢查綾的遺體', text: '綾緊握著一截斷針。胸前的懷錶鍊斷了，懷錶不在身上。', ev: 'watch_missing' },
+      { label: '看向窗外', text: '霧很濃，看不見碼頭。' },
+      { label: '前往大廳 ›', go: 'lobby' }
+    ]
+  },
+  lobby: {
+    title: '大廳', bg: 'assets/bg_lobby.png',
+    spots: [
+      { label: '檢查大廳掛鐘', text: '掛鐘指著 23:40，但對照你自己的懷錶，實際是 23:44。掛鐘慢了四分鐘。', ev: 'clock_offset' },
+      { label: '詢問 藤堂琴乃', talk: 'kotono' },
+      { label: '詢問 陸奥蓮', talk: 'ren' },
+      { label: '詢問 海野源三', talk: 'genzo' },
+      { label: '‹ 返回鐘室', go: 'clock' }
+    ]
+  }
+};
+
+// 熱區位置（畫面百分比，對應 SCENES 中各項的順序）。位置依背景圖調整。
+const AREAS = {
+  clock: [
+    { x: 6,  y: 12, w: 16, h: 46 },               // 0 鐘擺
+    { x: 36, y: 60, w: 26, h: 22 },               // 1 地板縫
+    { x: 40, y: 46, w: 14, h: 16 },               // 2 綾的遺體
+    { x: 70, y: 10, w: 18, h: 40 },               // 3 窗外
+    { x: 86, y: 60, w: 12, h: 26, exit: true }    // 4 前往大廳
+  ],
+  lobby: [
+    { x: 44, y: 14, w: 12, h: 26 },               // 0 大廳掛鐘
+    null, null, null,                             // 1–3 人物用立繪
+    { x: 2,  y: 60, w: 10, h: 26, exit: true }    // 4 返回鐘室
+  ]
+};
+// 站在場景中的人物（點立繪即可詢問）
+const PEOPLE = {
+  lobby: [
+    { who: 'kotono', x: 20 },
+    { who: 'ren',    x: 42 },
+    { who: 'genzo',  x: 64 }
+  ]
+};
+
+const S = { scene: 'clock', ev: {}, flags: { conv: false, trial: 0, done: false }, line: '' };
+const has = k => !!S.ev[k];
+
+// ===== 背景與立繪 =====
+function setBg(url) {
+  const b = $('bg');
+  b.style.opacity = 0;
+  setTimeout(() => { b.style.backgroundImage = `url(${url})`; b.style.opacity = 1; }, 280);
+}
+function setSpeaker(key) {
+  if (!key) { $('charR').classList.add('hidden'); return; }
+  $('imgR').src = PORTRAIT[key].img;
+  $('charR').classList.remove('hidden');
+}
+
+// ===== 旁白與對話 =====
+let typer = null;
+function say(t, speaker = '') {
+  clearInterval(typer);
+  S.line = t;
+  const el = $('text');
+  el.textContent = '';
+  const nt = $('nameTag');
+  nt.textContent = speaker;
+  nt.classList.toggle('show', !!speaker);
+  let k = 0;
+  typer = setInterval(() => {
+    k++; el.textContent = t.slice(0, k);
+    if (k >= t.length) clearInterval(typer);
+  }, 22);
+}
+function finishLine() { clearInterval(typer); $('text').textContent = S.line; }
+$('text').onclick = finishLine;
+
+function setActs(list) {
+  const box = $('acts');
+  box.innerHTML = '';
+  list.forEach(a => {
+    const b = document.createElement('button');
+    b.textContent = a.label;
+    b.onclick = a.fn;
+    box.appendChild(b);
+  });
+}
+
+// ===== 證物狀態 =====
+function gain(k) {
+  if (!k || S.ev[k]) return;
+  S.ev[k] = true;
+  render();
+}
+function openEvidence() {
+  const phys = $('evPhysical'), test = $('evTestimony');
+  phys.innerHTML = ''; test.innerHTML = '';
+  Object.keys(EV).forEach(k => {
+    if (!S.ev[k]) return;
+    const d = document.createElement('div');
+    d.className = 'evItem';
+    d.textContent = EV[k].t;
+    (EV[k].kind === 'phys' ? phys : test).appendChild(d);
+  });
+  if (!phys.children.length) phys.innerHTML = '<div class="evItem empty">尚未取得證物</div>';
+  if (!test.children.length) test.innerHTML = '<div class="evItem empty">尚未取得證詞</div>';
+  $('evModal').classList.remove('hidden');
+}
+$('evBtn').onclick = openEvidence;
+$('evClose').onclick = () => $('evModal').classList.add('hidden');
+
+// ===== 場景渲染 =====
+function pressSpot(sp) {
+  if (sp.go) { S.scene = sp.go; setSpeaker(null); setBg(SCENES[sp.go].bg); say(''); render(); return; }
+  if (sp.talk) { openTalk(sp.talk); return; }
+  setSpeaker(null);
+  const t = typeof sp.text === 'function' ? sp.text() : sp.text;
+  const ev = typeof sp.ev === 'function' ? sp.ev() : sp.ev;
+  gain(ev);
+  say(t);
+}
+
+function sceneActs() {
+  const acts = [];
+  if (S.scene === 'lobby') {
+    if (has('ren_raw') && has('clock_offset') && !S.flags.conv) acts.push({ label: '換算蓮的時間', fn: openConv });
+    if (S.flags.conv && has('genzo_crash') && !S.flags.done) acts.push({ label: '前往審判', fn: startTrial });
+  }
+  return acts;
+}
+
+function render() {
+  const sc = SCENES[S.scene];
+  $('loc').textContent = sc.title;
+  // 點圖片選擇：每個熱區對應畫面上的一個位置
+  const layer = $('hotspots');
+  layer.innerHTML = '';
+  sc.spots.forEach((sp, i) => {
+    if (sp.talk) return;                       // 人物用立繪點選，見下方
+    const a = AREAS[S.scene][i];
+    if (!a) return;
+    const d = document.createElement('button');
+    d.className = 'hs' + (a.exit ? ' exit' : '');
+    d.style.left = a.x + '%';
+    d.style.top = a.y + '%';
+    d.style.width = a.w + '%';
+    d.style.height = a.h + '%';
+    d.dataset.label = sp.label;
+    d.setAttribute('aria-label', sp.label);
+    d.onclick = () => pressSpot(sp);
+    layer.appendChild(d);
+  });
+  (PEOPLE[S.scene] || []).forEach(p => {
+    const wrap = document.createElement('div');
+    wrap.className = 'person';
+    wrap.style.left = p.x + '%';
+    wrap.dataset.label = PORTRAIT[p.who].name;
+    const img = document.createElement('img');
+    img.src = PORTRAIT[p.who].img;
+    img.alt = PORTRAIT[p.who].name;
+    wrap.appendChild(img);
+    wrap.onclick = () => openTalk(p.who);
+    layer.appendChild(wrap);
+  });
+  setActs(sceneActs());
+}
+
+// ===== 證詞：問題列在對話框內 =====
+function openTalk(who) {
+  const T = TALK[who];
+  setSpeaker(T.who);
+  say('你想問 ' + T.name.split('（')[0] + ' 什麼？', T.name);
+  showTalkActs(T);
+}
+function showTalkActs(T) {
+  const acts = T.qs.map(q => ({
+    label: q.q,
+    fn: () => {
+      say(q.a, T.name);
+      gain(q.ev);
+      showTalkActs(T);   // 保留問題列，讓玩家可以繼續問
+    }
+  }));
+  acts.push({ label: '離開', fn: () => { setSpeaker(null); say(''); render(); } });
+  setActs(acts);
+}
+
+// ===== 對話框（換算、審判、判決）=====
+function openModal(title, body, opts, cfg = {}) {
+  $('mTitle').textContent = title;
+  $('mBody').textContent = body;
+  const box = $('mOpts');
+  box.innerHTML = '';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = o.label;
+    b.onclick = o.fn;
+    box.appendChild(b);
+  });
+  if (!cfg.noClose) {
+    const b = document.createElement('button');
+    b.textContent = '離開';
+    b.onclick = closeModal;
+    box.appendChild(b);
+  }
+  $('modal').classList.remove('hidden');
+}
+function modalText(t) { $('mBody').textContent = t; }
+function closeModal() {
+  $('modal').classList.add('hidden');
+  setSpeaker(null);
+  render();
+}
+
+// ===== 換算 =====
+function openConv() {
+  openModal('換算時間',
+    '蓮說 23:40 看見琴乃上樓，但那是看大廳掛鐘說的時間。\n' +
+    '掛鐘慢了四分鐘，請選出蓮看見琴乃上樓的實際時間：',
+    ['23:36', '23:40', '23:44', '23:48'].map(t => ({
+      label: t,
+      fn: () => {
+        if (t === '23:44') {
+          S.flags.conv = true;
+          gain('ren_real');
+          $('modal').classList.add('hidden');
+          say('換算完成：蓮看見琴乃上樓的實際時間是 23:44。');
+          render();
+        } else {
+          modalText('掛鐘慢了四分鐘，「' + t + '」不是實際時間，請再換算一次。');
+        }
+      }
+    })));
+}
+
+// ===== 審判 =====
+function startTrial() {
+  S.flags.trial = 0;
+  setSpeaker('kotono');
+  showTrial();
+}
+function showTrial() {
+  const i = S.flags.trial;
+  const st = TRIAL[i];
+  openModal('審判 ' + (i + 1) + ' / ' + TRIAL.length,
+    st.st + '\n\n請出示證據：',
+    st.opts.map(id => ({
+      label: EV[id].t,
+      fn: () => {
+        if (id === st.ok) {
+          modalText(st.good);
+          const box = $('mOpts');
+          box.innerHTML = '';
+          const b = document.createElement('button');
+          b.textContent = i + 1 < TRIAL.length ? '下一項反駁' : '宣告判決';
+          b.onclick = () => {
+            if (i + 1 < TRIAL.length) { S.flags.trial++; showTrial(); }
+            else finishTrial();
+          };
+          box.appendChild(b);
+        } else {
+          modalText(st.feedback[id] || '這個證據無法推翻這項證詞。');
+        }
+      }
+    })),
+    { noClose: true });
+}
+function finishTrial() {
+  S.flags.done = true;
+  openModal('判決',
+    '琴乃承認她在 23:44 上樓，並與綾發生爭執。\n' +
+    '她堅稱綾是自己跌倒，但鐘室的斷針與 23:50 的撞擊聲都指向她。\n\n' +
+    '綾的懷錶仍然不見了。',
+    [{ label: '回到鐘室', fn: () => {
+        $('modal').classList.add('hidden');
+        setSpeaker(null);
+        S.scene = 'clock';
+        setBg(SCENES.clock.bg);
+        say('審判結束。地板縫的紙條還在那裡，字跡是綾的。\n\n第一幕〈第一の鐘〉到此結束，第二幕〈潮の偽証〉準備中。');
+        render();
+      } }],
+    { noClose: true });
+}
+
+setTimeout(runClock, 400);
+</script>
+</body>
+</html>
