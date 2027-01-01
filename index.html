@@ -71,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
 .hs::after{content:attr(data-label);position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:var(--ink);padding:4px 10px;font-size:13px;letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .15s;font-weight:700}
 .hs:hover::after,.hs:focus-visible::after{opacity:1}
 .hs.exit{border-style:solid;border-color:rgba(216,169,75,.55)}
-.person{position:absolute;pointer-events:auto;cursor:pointer;bottom:196px;height:46%;transition:filter .15s,transform .15s}
+.person{position:absolute;pointer-events:auto;cursor:pointer;bottom:196px;height:42%;transition:filter .15s,transform .15s}
 .person img{height:100%;width:auto;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 .person:hover{transform:translateY(-6px);filter:brightness(1.12)}
 .person::after{content:attr(data-label);position:absolute;left:50%;top:-10px;transform:translate(-50%,-100%);white-space:nowrap;background:var(--gold);color:var(--ink);padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .15s;pointer-events:none}
@@ -328,7 +328,7 @@ const SCENES = {
     ]
   },
   lobby: {
-    title: '大廳', bg: 'assets/v5/bg_lobby.png',
+    title: '大廳', bg: 'assets/v6/lobby_b.png',
     spots: [
       { label: '檢查大廳掛鐘', text: '掛鐘指著 23:40，但對照你自己的懷錶，實際是 23:44。掛鐘慢了四分鐘。', ev: 'clock_offset' },
       { label: '詢問 藤堂琴乃', talk: 'kotono' },
@@ -349,7 +349,7 @@ const AREAS = {
     { x: 70, y: 56, w: 24, h: 26, exit: true }    // 4 前往大廳（右側齒輪旁的出口）
   ],
   lobby: [
-    { x: 42, y: 4,  w: 12, h: 22 },               // 0 大廳掛鐘（圖中是中央吊燈，待補掛鐘）
+    { x: 42, y: 30, w: 12, h: 26 },               // 0 大廳掛鐘（門上方的兩個圓形掛鐘）
     null, null, null,                             // 1–3 人物用立繪
     { x: 0,  y: 30, w: 8,  h: 40, exit: true }    // 4 返回鐘室（左側的門）
   ]
@@ -357,9 +357,9 @@ const AREAS = {
 // 站在場景中的人物（點立繪即可詢問）
 const PEOPLE = {
   lobby: [
-    { who: 'kotono', x: 36 },
-    { who: 'ren',    x: 56 },
-    { who: 'genzo',  x: 76 }
+    { who: 'kotono', x: 56 },
+    { who: 'ren',    x: 70 },
+    { who: 'genzo',  x: 84 }
   ]
 };
 
