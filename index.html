@@ -62,13 +62,16 @@ button{font-family:inherit;cursor:pointer}
 .charName{position:absolute;left:0;bottom:-2px;transform:translateY(100%);font-size:13px;color:var(--gold);letter-spacing:2px;white-space:nowrap}
 
 /* 點圖片選擇：透明熱區，滑過時亮起並顯示名稱 */
-#hotspots{position:absolute;inset:0;z-index:4;pointer-events:none}
+/* 熱區層的大小與背景圖（cover 裁切後）完全一致，百分比即為圖片上的位置 */
+#game{container-type:size}
+#hotspots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100cqw,calc(100cqh * 1216 / 832));height:max(100cqh,calc(100cqw * 832 / 1216));z-index:4;pointer-events:none}
+#people{position:absolute;inset:0;z-index:4;pointer-events:none}
 .hs{position:absolute;pointer-events:auto;background:transparent;border:2px dashed transparent;border-radius:6px;padding:0;cursor:pointer;transition:all .15s}
 .hs:hover,.hs:focus-visible{border-color:var(--gold);background:rgba(216,169,75,.12);box-shadow:0 0 22px rgba(216,169,75,.35)}
 .hs::after{content:attr(data-label);position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:var(--ink);padding:4px 10px;font-size:13px;letter-spacing:1px;opacity:0;pointer-events:none;transition:opacity .15s;font-weight:700}
 .hs:hover::after,.hs:focus-visible::after{opacity:1}
 .hs.exit{border-style:solid;border-color:rgba(216,169,75,.55)}
-.person{position:absolute;pointer-events:auto;cursor:pointer;bottom:196px;height:60%;transition:filter .15s,transform .15s}
+.person{position:absolute;pointer-events:auto;cursor:pointer;bottom:196px;height:46%;transition:filter .15s,transform .15s}
 .person img{height:100%;width:auto;object-fit:contain;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 .person:hover{transform:translateY(-6px);filter:brightness(1.12)}
 .person::after{content:attr(data-label);position:absolute;left:50%;top:-10px;transform:translate(-50%,-100%);white-space:nowrap;background:var(--gold);color:var(--ink);padding:4px 10px;font-size:13px;font-weight:700;letter-spacing:1px;opacity:0;transition:opacity .15s;pointer-events:none}
@@ -151,6 +154,7 @@ button{font-family:inherit;cursor:pointer}
   <div id="charR" class="hidden"><img id="imgR" alt=""></div>
 
   <div id="hotspots"></div>
+  <div id="people"></div>
 
   <div id="dlg">
     <div id="nameTag"></div>
@@ -311,7 +315,7 @@ const TRIAL = [
 // ===== 場景 =====
 const SCENES = {
   clock: {
-    title: '鐘室', bg: 'assets/bg_clocktower.png',
+    title: '鐘室', bg: 'assets/v5/bg_clocktower.png',
     spots: [
       { label: '調查鐘擺', text: '鐘擺停在 23:47。擺錘上有新鮮的刮痕。', ev: 'stopped' },
       { label: '檢查地板縫', text: () => S.flags.done
@@ -324,7 +328,7 @@ const SCENES = {
     ]
   },
   lobby: {
-    title: '大廳', bg: 'assets/bg_lobby.png',
+    title: '大廳', bg: 'assets/v5/bg_lobby.png',
     spots: [
       { label: '檢查大廳掛鐘', text: '掛鐘指著 23:40，但對照你自己的懷錶，實際是 23:44。掛鐘慢了四分鐘。', ev: 'clock_offset' },
       { label: '詢問 藤堂琴乃', talk: 'kotono' },
@@ -338,24 +342,24 @@ const SCENES = {
 // 熱區位置（畫面百分比，對應 SCENES 中各項的順序）。位置依背景圖調整。
 const AREAS = {
   clock: [
-    { x: 6,  y: 12, w: 16, h: 46 },               // 0 鐘擺
-    { x: 36, y: 60, w: 26, h: 22 },               // 1 地板縫
-    { x: 40, y: 46, w: 14, h: 16 },               // 2 綾的遺體
-    { x: 70, y: 10, w: 18, h: 40 },               // 3 窗外
-    { x: 86, y: 60, w: 12, h: 26, exit: true }    // 4 前往大廳
+    { x: 36, y: 12, w: 24, h: 46 },               // 0 鐘擺（中央大擺錘與支架）
+    null,                                         // 1 地板縫：圖中沒有地板細節，待補圖
+    null,                                         // 2 綾的遺體：圖中沒有遺體，待補圖
+    { x: 84, y: 20, w: 16, h: 42 },               // 3 窗外（右側窗戶）
+    { x: 70, y: 56, w: 24, h: 26, exit: true }    // 4 前往大廳（右側齒輪旁的出口）
   ],
   lobby: [
-    { x: 44, y: 14, w: 12, h: 26 },               // 0 大廳掛鐘
+    { x: 42, y: 4,  w: 12, h: 22 },               // 0 大廳掛鐘（圖中是中央吊燈，待補掛鐘）
     null, null, null,                             // 1–3 人物用立繪
-    { x: 2,  y: 60, w: 10, h: 26, exit: true }    // 4 返回鐘室
+    { x: 0,  y: 30, w: 8,  h: 40, exit: true }    // 4 返回鐘室（左側的門）
   ]
 };
 // 站在場景中的人物（點立繪即可詢問）
 const PEOPLE = {
   lobby: [
-    { who: 'kotono', x: 20 },
-    { who: 'ren',    x: 42 },
-    { who: 'genzo',  x: 64 }
+    { who: 'kotono', x: 36 },
+    { who: 'ren',    x: 56 },
+    { who: 'genzo',  x: 76 }
   ]
 };
 
@@ -468,6 +472,8 @@ function render() {
     d.onclick = () => pressSpot(sp);
     layer.appendChild(d);
   });
+  const people = $('people');
+  people.innerHTML = '';
   (PEOPLE[S.scene] || []).forEach(p => {
     const wrap = document.createElement('div');
     wrap.className = 'person';
@@ -478,7 +484,7 @@ function render() {
     img.alt = PORTRAIT[p.who].name;
     wrap.appendChild(img);
     wrap.onclick = () => openTalk(p.who);
-    layer.appendChild(wrap);
+    people.appendChild(wrap);
   });
   setActs(sceneActs());
 }
